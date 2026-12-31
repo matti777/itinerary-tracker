@@ -14,7 +14,7 @@ The app is generated from [`itinerary.yaml`](itinerary.yaml): destinations, date
 make serve
 ```
 
-Open [http://localhost:8080](http://localhost:8080).
+Open [http://localhost:8888](http://localhost:8888).
 
 ## Deploy
 

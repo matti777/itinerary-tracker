@@ -1,0 +1,189 @@
+:root {
+  color-scheme: light;
+  --bg: #ffffff;
+  --text: #111111;
+  --muted: #6b6b6b;
+  --line: #c8c8c8;
+  --sight: #2b6cb0;
+  --card: #f7f7f7;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.app-header {
+  padding: 1.25rem 1.1rem 0.5rem;
+}
+
+.app-header h1 {
+  margin: 0;
+  font-size: 1.6rem;
+  font-weight: 650;
+}
+
+.subtitle {
+  margin: 0.25rem 0 0;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.itinerary {
+  padding: 0.5rem 1.1rem 2.5rem;
+}
+
+.destination {
+  padding: 0.85rem 0 0.2rem;
+}
+
+.destination-toggle {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.destination-toggle h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.dates {
+  margin: 0.2rem 0 0;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.sights {
+  list-style: none;
+  margin: 0.7rem 0 0;
+  padding: 0;
+}
+
+.sights a {
+  display: inline-block;
+  margin: 0.15rem 0;
+  color: var(--sight);
+  text-decoration: none;
+}
+
+.weather {
+  margin-top: 0.8rem;
+  padding: 0.85rem;
+  background: var(--card);
+  border-radius: 12px;
+}
+
+.weather[hidden] {
+  display: none;
+}
+
+.weather-now {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.weather-now svg {
+  width: 52px;
+  height: 52px;
+  flex: 0 0 auto;
+}
+
+.weather-now strong {
+  display: block;
+  font-size: 1.35rem;
+}
+
+.weather-meta,
+.weather-status {
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.forecast {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.forecast-day {
+  text-align: center;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.forecast-day svg {
+  width: 28px;
+  height: 28px;
+}
+
+.leg {
+  display: grid;
+  grid-template-columns: 18px 1fr;
+  gap: 0.75rem;
+  margin: 0.4rem 0 0.2rem 0.35rem;
+}
+
+.leg-line {
+  width: 2px;
+  margin: 0 auto;
+  background: var(--line);
+  min-height: 100%;
+}
+
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 0.35rem 0 0.55rem;
+}
+
+.option {
+  display: block;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid #e4e4e4;
+  border-radius: 10px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.option-top,
+.option-bottom {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.option-mode {
+  font-weight: 600;
+}
+
+.option-price {
+  font-weight: 650;
+}
+
+.option-bottom {
+  margin-top: 0.25rem;
+  color: var(--muted);
+  font-size: 0.88rem;
+  flex-wrap: wrap;
+}
+
+.option-bottom span:first-child {
+  white-space: nowrap;
+}
