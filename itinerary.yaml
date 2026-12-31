@@ -27,3 +27,7 @@ destinations:
   - Ho Chi Minh City:
     - dates: "2027-02-21 to 2027-02-23"
     - sights: "Ho Chi Minh City, Cu Chi Tunnels, Mekong Delta"
+  - Pakse:
+    - dates: "feb 24 - feb 26"
+  - Don det:
+    - dates: "feb 26 - feb 28"

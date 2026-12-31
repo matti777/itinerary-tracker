@@ -1,17 +1,22 @@
 const WEATHER_KEY = "itinerary-weather:";
-const FX_KEY = "itinerary-fx-vnd-per-eur";
+const FX_KEY = "itinerary-fx-rates";
 
 const itinerary = window.ITINERARY;
-let vndPerEur = readStoredRate() || itinerary.fx.vndPerEur;
+let rates = { ...itinerary.fx.rates, ...readStoredRates() };
 
-function readStoredRate() {
-  const raw = localStorage.getItem(FX_KEY);
-  if (!raw) return null;
+function validRates(input) {
+  return Object.fromEntries(
+    Object.keys(itinerary.fx.rates)
+      .map((currency) => [currency, Number(input?.[currency])])
+      .filter(([, rate]) => Number.isFinite(rate) && rate > 0)
+  );
+}
+
+function readStoredRates() {
   try {
-    const parsed = JSON.parse(raw);
-    return Number(parsed.vndPerEur) || null;
+    return validRates(JSON.parse(localStorage.getItem(FX_KEY))?.rates);
   } catch {
-    return null;
+    return {};
   }
 }
 
@@ -29,13 +34,69 @@ function formatDate(iso) {
   });
 }
 
-function formatEuro(vnd) {
-  const euros = vnd / vndPerEur;
+function formatEuro(amount, currency) {
+  const euros = amount / rates[currency];
   return new Intl.NumberFormat("en-IE", {
     style: "currency",
     currency: "EUR",
     maximumFractionDigits: euros < 10 ? 2 : 0,
   }).format(euros);
+}
+
+function formatLocal(amount, currency) {
+  return new Intl.NumberFormat("en-IE", {
+    style: "currency",
+    currency,
+    currencyDisplay: "code",
+    maximumFractionDigits: currency === "USD" ? 2 : 0,
+  }).format(amount);
+}
+
+// All legs stay within UTC+7, so local times can be subtracted directly.
+function formatDuration(option) {
+  const start = Date.parse(`${option.date}T${option.depart}Z`);
+  const end = Date.parse(`${option.arriveDate}T${option.arrive}Z`);
+  const minutes = (end - start) / 60000;
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  return [hours && `${hours} h`, rest && `${rest} min`].filter(Boolean).join(" ");
+}
+
+function renderOption(option, id) {
+  const overnight = option.arriveDate !== option.date ? " +1" : "";
+  return `<div class="option">
+    <button class="option-toggle" type="button" aria-expanded="false" aria-controls="${id}">
+      <span class="option-top">
+        <span class="option-mode">${option.mode} ${option.service || option.operator}</span>
+        <span class="option-price" data-amount="${option.price}" data-currency="${option.currency}">${formatEuro(option.price, option.currency)}</span>
+      </span>
+      <span class="option-bottom">
+        <span>${option.depart}–${option.arrive}${overnight} (${formatDuration(option)})</span>
+        <span>${formatDay(option.date)}</span>
+      </span>
+    </button>
+    <div class="option-details" id="${id}" inert>
+      <div class="option-details-clip"><div class="option-details-body">
+      <dl>
+        <dt>Operator</dt><dd>${option.operator}</dd>
+        <dt>Departs</dt><dd>${formatDay(option.date)}, ${option.depart}</dd>
+        <dt>Arrives</dt><dd>${formatDay(option.arriveDate)}, ${option.arrive}</dd>
+        <dt>Local price</dt><dd>${formatLocal(option.price, option.currency)}</dd>
+      </dl>
+      ${option.note ? `<p class="option-note">${option.note}</p>` : ""}
+      <a class="option-link" href="${option.url}" target="_blank" rel="noopener noreferrer">Open ${new URL(option.url).hostname.replace("www.", "")}</a>
+      </div></div>
+    </div>
+  </div>`;
+}
+
+function formatDay(iso) {
+  return new Date(`${iso}T00:00Z`).toLocaleDateString("en-GB", {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+    timeZone: "UTC",
+  });
 }
 
 function weatherKind(code) {
@@ -142,7 +203,10 @@ async function toggleWeather(button, destination) {
     localStorage.setItem(cacheKey, JSON.stringify(fresh));
     renderWeather(panel, destination, fresh, "Updated just now");
   } catch {
-    if (!cached) {
+    const status = panel.querySelector(".weather-status");
+    if (cached && status) {
+      status.textContent = "Offline: showing saved weather";
+    } else {
       panel.innerHTML = '<div class="weather-status">Weather unavailable right now.</div>';
     }
   }
@@ -161,19 +225,7 @@ function render() {
               <div class="leg-line" aria-hidden="true"></div>
               <div class="options">
                 ${destination.travel
-                  .map((option) => {
-                    const overnight = option.arriveDate !== option.date ? " +1" : "";
-                    return `<a class="option" href="${option.url}" target="_blank" rel="noopener noreferrer">
-                      <div class="option-top">
-                        <span class="option-mode">${option.mode} ${option.service}</span>
-                        <span class="option-price" data-vnd="${option.priceVnd}">${formatEuro(option.priceVnd)}</span>
-                      </div>
-                      <div class="option-bottom">
-                        <span>${formatDate(option.date)} · ${option.depart}–${option.arrive}${overnight}</span>
-                        <span>${option.operator}</span>
-                      </div>
-                    </a>`;
-                  })
+                  .map((option, n) => renderOption(option, `option-${destination.id}-${n}`))
                   .join("")}
               </div>
             </section>`
@@ -183,7 +235,7 @@ function render() {
           <h2>${destination.name}</h2>
           <p class="dates">${destination.dates}</p>
         </button>
-        <ul class="sights">${sights}</ul>
+        ${sights ? `<ul class="sights">${sights}</ul>` : ""}
         <div class="weather" id="weather-${destination.id}" hidden></div>
       </article>${travel}`;
     })
@@ -195,31 +247,38 @@ function render() {
       toggleWeather(button, destination);
     });
   });
+
+  root.querySelectorAll(".option-toggle").forEach((button) => {
+    button.addEventListener("click", () => {
+      const open = button.getAttribute("aria-expanded") === "true";
+      button.setAttribute("aria-expanded", String(!open));
+      document.getElementById(button.getAttribute("aria-controls")).inert = open;
+    });
+  });
 }
 
 function refreshPrices() {
   document.querySelectorAll(".option-price").forEach((node) => {
-    node.textContent = formatEuro(Number(node.dataset.vnd));
+    node.textContent = formatEuro(Number(node.dataset.amount), node.dataset.currency);
   });
 }
 
-async function refreshRate() {
+async function refreshRates() {
   try {
     const response = await fetch(itinerary.fx.source);
     if (!response.ok) throw new Error("FX request failed");
-    const data = await response.json();
-    const rate = Number(data.rate);
-    if (!rate) throw new Error("FX rate missing");
-    vndPerEur = rate;
-    localStorage.setItem(FX_KEY, JSON.stringify({ vndPerEur: rate, date: data.date }));
+    const rows = await response.json();
+    const fresh = validRates(Object.fromEntries(rows.map((row) => [row.quote, row.rate])));
+    rates = { ...rates, ...fresh };
+    localStorage.setItem(FX_KEY, JSON.stringify({ rates, date: rows[0]?.date }));
     refreshPrices();
   } catch {
-    refreshPrices();
+    // Offline or API failure: keep the stored or build-time rates.
   }
 }
 
 render();
-refreshRate();
+refreshRates();
 
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {

@@ -17,7 +17,7 @@ description: |
   "Description of the route and the trip in general; this is to give the agent context for eg. identifying location names and transportation options between them."
 destinations:
   - Destination 1:
-      - dates: "Date range in any format"
+      - dates: "Dates spent in and around the destination (Date range in any format)"
       - sights: "List of places to see around this destination"
       - travel-preference: "preferred (or already selected, if so stated) mode of transport"
 ```
@@ -25,6 +25,8 @@ destinations:
 ### Correcting location names
 
 While building the app, the agent shall fetch correct written form for location names; however, favor western alphabet versions. However, apply any diacritics (or diacritical marks) to the letters; for example, Vietnamese names use western alphabet but with diacritics.
+
+Use English names on cities and sights.
 
 Correct any typos.
 
@@ -50,7 +52,7 @@ The background color is white and main text color is black (gray in parts). Sigh
 
 - Destinations shall be clickable and upon clicking (tapping), display weather / time information about the destination using nicely laid out weather data (images of sun, clouds, rain, thunderstorms etc.). This is done at runtime and cached in the app's local storage for faster access (show cached data while fetching new version of data).
 - Sights shall be clickable (tappable) and open corresponding Google Maps location upon doing so.
-- Travel options will include dates and times and train/bus/flight number as well as the ticket price (in Euros, €). Travel options shall be clickable and open the corresponding web URL for the travel option. Always open the English version of the page; try to open the correct page / query for the selected travel option.
+- Travel options will include transit times (and duration in parenthesis) and train/bus/flight number as well as the ticket price (in Euros, €). Travel options shall be clickable and toggle expanding the row into larger information row with a link to the corresponding web URL for the travel option. The expanse and collapse must be animated. Always open the English version of the page; try to open the correct page / query for the selected travel option.
 
 ## Currency conversion
 

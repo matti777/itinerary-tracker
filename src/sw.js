@@ -1,4 +1,4 @@
-const CACHE = "itinerary-tracker-v1";
+const CACHE = "itinerary-tracker-v3";
 const ASSETS = [
   "./",
   "./index.html",

@@ -85,3 +85,7 @@ In the browser, at a mobile viewport:
 - Layout: vertical list, travel options to the right of the line between stops
 
 Fix issues and re-check. When done, report the local URL and that the app was built locally only.
+
+### 7. Clean up
+
+Remove any temporary files created during the process; take down the app serving process so no ports remain in use.
