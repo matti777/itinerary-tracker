@@ -1,0 +1,29 @@
+description: |
+ "A travel itinerary for a trip to Vietname, Laos, Cambodia and Thailand."
+destinations:
+  - Hanoi:
+    - dates: "2027-02-03 to 2027-02-05"
+    - sights: "Halong Bay, Sa Pa"
+    - travel-preference: "day train"
+  - Ninh Binh:
+    - dates: "2027-02-06 to 2027-02-08"
+    - sights: "Trang An, Tam Coc"
+    - travel-preference: "day train"
+  - Dong Hoi:
+    - dates: "2027-02-09 to 2027-02-11"
+    - sights: "Hang Son Doong cave"
+    - travel-preference: "night train"
+  - Da Nang:
+    - dates: "2027-02-12 to 2027-02-14"
+    - sights: "Marble Mountains, Cham Island, Hoi An, Ba Na Hills, Hue"
+    - travel-preference: "night train, bus or flight"
+  - Da Lat:
+    - dates: "2027-02-15 to 2027-02-17"
+    - sights: "Da Lat, Hang Xanh Cave"
+    - travel-preference: "bus"
+  - Mui Ne:
+    - dates: "2027-02-18 to 2027-02-20"
+    - sights: "Mui Ne, Phan Thiet"
+  - Ho Chi Minh City:
+    - dates: "2027-02-21 to 2027-02-23"
+    - sights: "Ho Chi Minh City, Cu Chi Tunnels, Mekong Delta"
